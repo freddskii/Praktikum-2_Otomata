@@ -1,13 +1,11 @@
-"""
-================================================================
-  Tugas Praktikum #3 - Simulasi Pushdown Automata (PDA)
-  Kelompok A07 - Otomata 2025/2026
+# Tugas Praktikum #2 - Kelompok A07
+# | Name                  | NRP        |
+# | --------------------- | ---------- |
+# | Ahmad Satrio Arrohman | 5025241061 |
+# | Ahsin Khuluqil Karim  | 5025241063 |
+# | Liem, Alfred Haryanto | 5025241100 |
 
-  Program ini mengotomasi mesin PDA:
-  pengguna memilih / menyusun mesin, memasukkan string,
-  lalu program menentukan Accepted atau Rejected.
-================================================================
-"""
+# tkinter must be installed before running the program
 
 from collections import deque
 import json
@@ -16,9 +14,12 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, scrolledtext, ttk
 
 
+# epsilon is used for indicating an empty character or empty string
 EPSILON = "ε"
 MAX_STEPS = 20_000
 
+# fallbacks for font selecting, defaults for Segoe UI or Helvetica
+# for mono option defaults to Consolas or fallbacks to use Courier
 FONT_UI = "Segoe UI" if sys.platform.startswith("win") else "Helvetica"
 FONT_MONO = "Consolas" if sys.platform.startswith("win") else "Courier"
 
@@ -31,6 +32,8 @@ def mono_font(size=10):
     return (FONT_MONO, size)
 
 
+# epsilon symbol when inputting into the field can be replaced using 
+# "", eps, epsilon, lambda, empty or use the epsilon/lambda literal symbol
 def normalize_token(value):
     text = value.strip()
     if text.lower() in ("", "eps", "epsilon", "lambda", "empty") or text in ("ε", "λ"):
@@ -47,8 +50,10 @@ def stack_text(stack):
 
 
 class PushdownAutomaton:
-    """Small nondeterministic PDA simulator using BFS."""
+    # small nondeterministic PDA simulator using BFS searching algorithm
 
+    # init to initialize variables to store the name of the PDA,
+    # states, start_state, bottom_symbol of the PDA stack, accept states and the rule transition of the PDA
     def __init__(self, name, states, start_state, bottom_symbol, accept_states):
         self.name = name
         self.states = set(states)
@@ -57,10 +62,12 @@ class PushdownAutomaton:
         self.accept_states = set(accept_states)
         self.transitions = {}
 
+    # wrapper to add a transition rule
     def add_transition(self, state, input_symbol, pop_symbol, next_state, push_symbols):
         key = (state, input_symbol, pop_symbol)
         self.transitions.setdefault(key, []).append((next_state, push_symbols))
 
+    # private function helper
     def _next_configs(self, state, remaining_input, stack):
         input_symbol = remaining_input[0] if remaining_input else None
         stack_top = stack[-1] if stack else EPSILON
@@ -100,6 +107,8 @@ class PushdownAutomaton:
             action = f"POP {pop_symbol}, PUSH {push_symbols}"
         return f"{state} -- read {read_symbol}, {action} --> {next_state}"
 
+
+    # to simulate the PDA using the BFS
     def simulate(self, input_string):
         first = {
             "state": self.start_state,
@@ -107,10 +116,16 @@ class PushdownAutomaton:
             "stack": [self.bottom_symbol],
             "transition": "start",
         }
+
+        # using the deque version of BFS
         queue = deque(
             [(self.start_state, input_string, [self.bottom_symbol], [first])]
         )
+
+        # tracks the visited rule or the vertex
         visited = set()
+
+        # to count the steps of the BFS taken
         steps = 0
         best_trace = [first]
 
@@ -173,6 +188,7 @@ class TransitionRow:
         self.frame.pack(fill="x", padx=2, pady=1)
         self._build()
 
+    # private function to build the label of the flowchart rules
     def _build(self):
         ttk.Entry(self.frame, textvariable=self.from_var, width=9).grid(
             row=0, column=0, padx=2, sticky="ew"
@@ -206,6 +222,7 @@ class TransitionRow:
         self.frame.columnconfigure(7, weight=1)
         self._sync_action()
 
+
     def _sync_action(self):
         if self.action_var.get() == "SKIP":
             self.symbol_var.set(EPSILON)
@@ -233,6 +250,7 @@ class TransitionRow:
             "to": self.to_var.get().strip(),
         }
 
+    # checks for preventing empty input form the transition rule inputted by the user
     def as_transition(self, row_number, states):
         from_state = self.from_var.get().strip()
         to_state = self.to_var.get().strip()
@@ -268,10 +286,11 @@ class TransitionRow:
         return (from_state, read_symbol, EPSILON, to_state, EPSILON), None
 
 
+# class for launching the app using the tkinter library
 class PDASimulatorApp(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Simulator PDA - Praktikum #3")
+        self.title("Simulator PDA - Praktikum Otomata 2")
         self.geometry("1060x680")
         self.minsize(900, 560)
 
@@ -283,6 +302,7 @@ class PDASimulatorApp(tk.Tk):
         self._build_ui()
         self.load_preset_anbn()
 
+    # set up some style to use within the application
     def _setup_style(self):
         style = ttk.Style(self)
         try:
@@ -298,6 +318,9 @@ class PDASimulatorApp(tk.Tk):
         style.configure("Treeview", rowheight=23, font=ui_font(9))
         style.configure("Treeview.Heading", font=ui_font(9, True))
 
+    # private helper function to build the UI using tkinter
+    # making a window and adding some label, header, calling other private helper function
+    # to build the rest of the UI
     def _build_ui(self):
         root = ttk.Frame(self, padding=12)
         root.pack(fill="both", expand=True)
@@ -324,6 +347,9 @@ class PDASimulatorApp(tk.Tk):
         self._build_machine_panel(left)
         self._build_test_panel(right)
 
+    # machine panel for inputting the name of the PDA,
+    # listing the states, defining the start state, stack bottom character initialization
+    # and defining the accept state
     def _build_machine_panel(self, parent):
         ttk.Label(parent, text="Machine", style="Section.TLabel").pack(anchor="w")
 
@@ -334,7 +360,6 @@ class PDASimulatorApp(tk.Tk):
             ("a^n b^n", self.load_preset_anbn),
             ("a^n b^(2n)", self.load_preset_anb2n),
             ("Even palindrome", self.load_preset_palindrome),
-            ("Balanced ()", self.load_preset_parentheses),
         ):
             ttk.Button(preset_bar, text=text, command=command).pack(
                 side="left", padx=(6, 0)
@@ -342,6 +367,11 @@ class PDASimulatorApp(tk.Tk):
 
         form = ttk.Frame(parent)
         form.pack(fill="x")
+        form.columnconfigure(1, weight=2)  # Start/Name/States/Bottom entry
+        form.columnconfigure(2, weight=1)  # hint text
+        form.columnconfigure(3, weight=0)  # Accept label
+        form.columnconfigure(4, weight=1)  # Accept entry
+        form.columnconfigure(5, weight=1)  # "comma separated" hint
 
         self.name_var = tk.StringVar()
         self.states_var = tk.StringVar()
@@ -349,6 +379,7 @@ class PDASimulatorApp(tk.Tk):
         self.accept_var = tk.StringVar()
         self.bottom_var = tk.StringVar(value="Z")
 
+        # the input field for the user
         self._form_entry(form, 0, "Name", self.name_var, width=26)
         self._form_entry(
             form,
@@ -435,6 +466,7 @@ class PDASimulatorApp(tk.Tk):
             side="left", padx=(8, 0)
         )
 
+    # defines the prop for the entry field or input field
     def _form_entry(self, parent, row, label, variable, width, column=0, hint=""):
         ttk.Label(parent, text=f"{label}:").grid(
             row=row, column=column, sticky="w", padx=(0, 6), pady=3
@@ -442,12 +474,13 @@ class PDASimulatorApp(tk.Tk):
         ttk.Entry(parent, textvariable=variable, width=width).grid(
             row=row, column=column + 1, sticky="ew", padx=(0, 10), pady=3
         )
+
         if hint:
             ttk.Label(parent, text=hint, style="Muted.TLabel").grid(
                 row=row, column=column + 2, sticky="w", pady=3
-            )
-        parent.columnconfigure(column + 1, weight=1)
-
+        )
+    
+    # makes the input field for the test panel (inputting test character)
     def _build_test_panel(self, parent):
         ttk.Label(parent, text="Test String", style="Section.TLabel").pack(anchor="w")
 
@@ -507,6 +540,7 @@ class PDASimulatorApp(tk.Tk):
         self.batch_result = ttk.Label(parent, text="", justify="left")
         self.batch_result.pack(fill="x")
 
+    # wrapper for adding a rule transition on the flowchart rules section
     def add_rule(self, from_state="", read=EPSILON, action="PUSH", symbol="X", to_state=""):
         row = TransitionRow(self.rule_inner, self.remove_rule)
         row.set_values(from_state, read, action, symbol, to_state)
@@ -514,15 +548,18 @@ class PDASimulatorApp(tk.Tk):
         self.after(50, lambda: self.rule_canvas.yview_moveto(1.0))
         return row
 
+    # remove button listener for each of the flowchart rules
     def remove_rule(self, row):
         if row in self.rows:
             self.rows.remove(row)
 
+    # clear all rules defined
     def clear_rules(self):
         for row in list(self.rows):
             row.frame.destroy()
         self.rows.clear()
 
+    # clear the entire machine information (start fresh or empty)
     def clear_machine(self):
         self.name_var.set("")
         self.states_var.set("")
@@ -535,6 +572,9 @@ class PDASimulatorApp(tk.Tk):
         self._clear_trace()
         self.machine_label.config(text="No machine built.", style="Muted.TLabel")
         self.result_label.config(text="Build a PDA, then enter a string.", style="Muted.TLabel")
+
+    # button "Build PDA" listener for building the PDA
+    # also wrapper for the PushdownAutomaton to construct the PDA machine
 
     def build_pda(self):
         name = self.name_var.get().strip() or "Custom PDA"
@@ -592,6 +632,7 @@ class PDASimulatorApp(tk.Tk):
         self.result_label.config(text="PDA is ready. Enter a string to test.", style="Muted.TLabel")
         return pda
 
+    # for running the string inputted to the test string field input
     def run_string(self):
         pda = self.pda or self.build_pda()
         if not pda:
@@ -624,6 +665,8 @@ class PDASimulatorApp(tk.Tk):
                 text=f"REJECTED: {shown_input}", style="ResultRejected.TLabel"
             )
 
+    # function for running batch test by inputting test string separated by return character
+    # on the batch test input field
     def run_batch(self):
         pda = self.pda or self.build_pda()
         if not pda:
@@ -657,6 +700,8 @@ class PDASimulatorApp(tk.Tk):
             )
         )
 
+    # helper functions
+
     def _clear_trace(self):
         for item in self.trace_tree.get_children():
             self.trace_tree.delete(item)
@@ -689,6 +734,8 @@ class PDASimulatorApp(tk.Tk):
         self.pda = None
         self.build_pda()
         self._clear_trace()
+
+    # for load preset machines into the program
 
     def load_preset_anbn(self):
         self._set_machine(
@@ -738,20 +785,6 @@ class PDASimulatorApp(tk.Tk):
             ],
         )
 
-    def load_preset_parentheses(self):
-        self._set_machine(
-            "Balanced parentheses",
-            ["q0", "q_acc"],
-            "q0",
-            ["q_acc"],
-            "Z",
-            [
-                ("q0", "(", "PUSH", "P", "q0"),
-                ("q0", ")", "POP", "P", "q0"),
-                ("q0", EPSILON, "POP", "Z", "q_acc"),
-            ],
-        )
-
     def save_machine(self):
         data = {
             "name": self.name_var.get(),
@@ -770,6 +803,7 @@ class PDASimulatorApp(tk.Tk):
             json.dump(data, file, indent=2, ensure_ascii=False)
         messagebox.showinfo("Saved", f"PDA saved to:\n{filename}")
 
+    # for loading machine saved in form of JSON file
     def load_machine(self):
         filename = filedialog.askopenfilename(filetypes=[("JSON files", "*.json")])
         if not filename:
