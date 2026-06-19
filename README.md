@@ -9,9 +9,9 @@
 | Liem, Alfred Haryanto | 5025241100 |
 
 > [!IMPORTANT]
-> your machine must have tkinter package pre-installed into your python runtime
-> check using ```python -m tkinter```, it should pop up a test window if everything is installed
-> if the command fails to run, fix your python runtime and make sure TKInter is built into the installed python runtime
+> 1. your machine must have tkinter package pre-installed into your python runtime
+> 2. check using ```python -m tkinter```, it should pop up a test window if everything is installed
+> 3. if the command fails to run, fix your python runtime and make sure TKInter is built into the installed python runtime
 
 ### How to run
 
