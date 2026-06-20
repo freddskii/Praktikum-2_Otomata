@@ -1,4 +1,4 @@
-# Praktikum Otomata #2 - Kelompok A07 - 2025/2026
+# Praktikum Otomata #2/3 - Kelompok A07 - 2025/2026
 
 ### Automation of Push Down Automata (PDA) Machines
 
